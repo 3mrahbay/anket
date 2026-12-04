@@ -1,1 +1,22 @@
 # anket
+
+anket.bircicekkoleji.com — Bir Çiçek Koleji Anaokulu veli geri bildirim sitesi.
+Barındırma: GitHub Pages (`main` dalı, `CNAME`). Veri: Firebase `bcka-site` (Firestore + Auth).
+
+## Sayfalar
+- `index.html` — herkese açık özet sayfa
+- `gorusme.html` — görüşme sonrası veli anketi (Google girişi)
+- `404.html` — kişiye özel bağlantıyla memnuniyet anketi (`/anket/<token>`)
+- `admin.html` — yönetim paneli
+
+## Anket oluşturucu (`olusturucu/`)
+Yönetim panelindeki "🧩 Anket Oluşturucu" sekmesi.
+- `anket-soru-tipleri.js` — 13 soru tipi + bölüm başlığı, koşullu gösterim, doğrulama ve form çizici.
+  Veli sayfası da ileride bu dosyayı kullanacak (önizleme ile birebir aynı görünüm).
+- `anket-sablonlari.js` — okula özel hazır şablonlar (yıl sonu, uyum, hızlı nabız, orman okulu, branş dersleri, beslenme, etkinlik).
+- `anket-depo.js` — Firestore kaydı. Formlar `anket_kampanyalari` koleksiyonunda `tur: 'form'`,
+  okulun şablonları `tur: 'sablon'` olarak ve her zaman `aktif: false` tutulur; mevcut kurallarla çalışır
+  (yazma: admin / müdür / eğitim koordinatörü).
+- `anket-olusturucu.js`, `anket-olusturucu.css`, `anket-form.css` — arayüz.
+
+Alerji/sağlık gibi özel nitelikli veriler anketle toplanmaz (KVKK).

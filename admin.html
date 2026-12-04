@@ -317,6 +317,9 @@ table tr:hover { background: var(--bg); }
 .success-msg { background: #d4edda; color: #155724; padding: 12px; border-radius: 8px; margin-bottom: 16px; font-size: 14px; }
 .error-msg { background: #f8d7da; color: #721c24; padding: 12px; border-radius: 8px; margin-bottom: 16px; font-size: 14px; }
 </style>
+<!-- Anket oluşturucu modülü -->
+<link rel="stylesheet" href="olusturucu/anket-form.css">
+<link rel="stylesheet" href="olusturucu/anket-olusturucu.css">
 </head>
 <body>
 
@@ -329,6 +332,7 @@ table tr:hover { background: var(--bg); }
     <input type="email" id="loginEmail" placeholder="E-posta" value="eposta@bircicekkoleji.com">
     <input type="password" id="loginPassword" placeholder="Şifre">
     <button onclick="login()">Giriş Yap</button>
+    <button onclick="loginGoogle()" style="background:white;color:var(--text);border:2px solid var(--border);">Google ile giriş</button>
     <div id="loginError" class="login-error hidden"></div>
   </div>
 </div>
@@ -346,6 +350,7 @@ table tr:hover { background: var(--bg); }
   <nav class="tabs">
     <button class="tab-btn active" onclick="switchTab('dashboard')">📊 Dashboard</button>
     <button class="tab-btn" onclick="switchTab('veliler')">👨‍👩‍👧 Kayıtlı Veliler</button>
+    <button class="tab-btn" onclick="switchTab('olusturucu')">🧩 Anket Oluşturucu</button>
     <button class="tab-btn" onclick="switchTab('memnuniyet')">⭐ Memnuniyet Anketleri</button>
     <button class="tab-btn" onclick="switchTab('gorusme')">🤝 Görüşme Anketleri</button>
     <button class="tab-btn" onclick="switchTab('public')">🌐 Genel Yayın</button>
@@ -415,6 +420,11 @@ table tr:hover { background: var(--bg); }
     </div>
 
     <!-- MEMNUNIYET ANKETLERI -->
+    <!-- ANKET OLUŞTURUCU (olusturucu/anket-olusturucu.js) -->
+    <div id="tab-olusturucu" class="tab-content">
+      <div id="olusturucu-kok"></div>
+    </div>
+
     <div id="tab-memnuniyet" class="tab-content">
       <div class="section">
         <div class="section-header">
@@ -622,6 +632,10 @@ Mehmet Kaya; mehmet@example.com; 05557654321; Ali (5), Zeynep (3)"></textarea>
   </div>
 </div>
 
+<script src="olusturucu/anket-soru-tipleri.js"></script>
+<script src="olusturucu/anket-sablonlari.js"></script>
+<script src="olusturucu/anket-depo.js"></script>
+<script src="olusturucu/anket-olusturucu.js"></script>
 <script>
 // ============================================================
 // FIREBASE CONFIG - BCKA-Site
@@ -671,6 +685,17 @@ function login() {
     });
 }
 
+let googleGirisi = false; // yalnızca bu sayfadan başlatılan Google girişinde yetkisiz oturumu kapat
+function loginGoogle() {
+  googleGirisi = true;
+  const errorEl = document.getElementById('loginError');
+  errorEl.classList.add('hidden');
+  auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(err => {
+    errorEl.textContent = 'Google ile giriş başarısız: ' + err.message;
+    errorEl.classList.remove('hidden');
+  });
+}
+
 function logout() {
   auth.signOut().then(() => {
     document.getElementById('app').classList.remove('active');
@@ -681,6 +706,13 @@ function logout() {
 auth.onAuthStateChanged(user => {
   if (user && ADMIN_EMAILS.includes(user.email)) {
     showApp();
+  } else if (user && googleGirisi) {
+    // Yetkisiz hesapla (ör. Google) giriş yapıldıysa oturumu kapat
+    const errorEl = document.getElementById('loginError');
+    errorEl.textContent = user.email + ' hesabının admin yetkisi yok.';
+    errorEl.classList.remove('hidden');
+    googleGirisi = false;
+    auth.signOut();
   }
 });
 
@@ -703,6 +735,18 @@ function switchTab(tab) {
   document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
   event.target.classList.add('active');
   document.getElementById('tab-' + tab).classList.add('active');
+  if (tab === 'olusturucu') olusturucuyuBaslat();
+}
+
+// Anket oluşturucu yalnızca sekmesi ilk açıldığında yüklenir
+let olusturucuBasladi = false;
+function olusturucuyuBaslat() {
+  if (olusturucuBasladi) { AnketOlusturucu.sekmeAcildi(); return; }
+  olusturucuBasladi = true;
+  AnketOlusturucu.baslat({
+    kapsayici: document.getElementById('olusturucu-kok'),
+    depo: AnketDepo.firestoreDeposu(db, auth)
+  });
 }
 
 // ============================================================
@@ -972,7 +1016,10 @@ async function bulkImport() {
 // ============================================================
 async function loadKampanyalar() {
   try {
-    const snap = await db.collection('anket_kampanyalari').orderBy('olusturma', 'desc').get();
+    const tumu = await db.collection('anket_kampanyalari').orderBy('olusturma', 'desc').get();
+    // Anket oluşturucunun form/şablon kayıtları kampanya değildir
+    const snap = { docs: tumu.docs.filter(d => !['form', 'sablon'].includes(d.data().tur)) };
+    snap.empty = snap.docs.length === 0;
     const container = document.getElementById('kampanya-list');
     if (snap.empty) {
       container.innerHTML = '<div class="empty-state"><p>Henüz kampanya yok.</p></div>';
