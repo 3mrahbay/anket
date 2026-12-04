@@ -372,6 +372,16 @@
     ustCubukGuncelle();
     if (yapisal) soruListesiniYenile();
     onizlemeyiPlanla();
+    denetimSayaciniGuncelle();
+  }
+
+  function denetimSayaciniGuncelle() {
+    const dugme = durum.kapsayici && durum.kapsayici.querySelector('[data-test="ayarlar-sekmesi"]');
+    if (!dugme) return;
+    const eski = dugme.querySelector('.ao-sayac');
+    if (eski) eski.remove();
+    const yeni = denetimSayaci();
+    if (yeni) dugme.appendChild(yeni);
   }
 
   function duzenleyiciCiz() {
@@ -565,6 +575,7 @@
         el('div', { sinif: 'ao-rozetler' }, [
           el('span', { sinif: 'ao-rozet', metin: tip.simge + ' ' + tip.ad }),
           s.zorunlu ? el('span', { sinif: 'ao-rozet ao-rozet-zorunlu', metin: 'Zorunlu' }) : null,
+          s.boyut && T.BOYUTLAR[s.boyut] ? el('span', { sinif: 'ao-rozet ao-rozet-boyut', title: 'Sonuç analizinde bu başlık altında toplanır', metin: '📊 ' + T.BOYUTLAR[s.boyut].ad }) : null,
           kaynak ? el('span', { sinif: 'ao-rozet ao-rozet-kosul', metin: '↳ Koşullu: "' + kisalt(kaynak.baslik, 30) + '" = ' + kosulEtiketi(kaynak, s.kosul.deger) }) : null,
           sorunlar.length ? el('span', { sinif: 'ao-rozet ao-rozet-sorun', metin: '⚠ ' + sorunlar[0].mesaj }) : null
         ])
@@ -672,6 +683,7 @@
     const ozel = tipAyarlari(s);
     if (ozel) kart.appendChild(ozel);
     kart.appendChild(kosulDuzenleyici(s, i));
+    if (!bolumMu) kart.appendChild(boyutSecici(s));
 
     // Alt çubuk
     kart.appendChild(el('div', { sinif: 'ao-duzen-alt' }, [
@@ -789,6 +801,7 @@
         oninput: e => {
           const eski = liste[j];
           liste[j] = e.target.value;
+          if (s.ornekSecenekler) delete s.ornekSecenekler;
           kosullariYenidenAdlandir(s, eski, e.target.value);
           degistir(false);
         },
@@ -841,6 +854,21 @@
     durum.form.sorular.forEach(x => {
       if (x.kosul && x.kosul.soruId === kaynak.id && x.kosul.deger === eski) x.kosul.deger = yeni;
     });
+  }
+
+  /** Sonuç analizinde sorunun toplanacağı başlık */
+  function boyutSecici(s) {
+    const sec = el('select', {
+      'data-alan': 'boyut',
+      onchange: e => { if (e.target.value) s.boyut = e.target.value; else delete s.boyut; degistir(false); }
+    });
+    sec.appendChild(el('option', { value: '', metin: '— Genel (başlık yok)' }));
+    Object.keys(T.BOYUTLAR).forEach(k => sec.appendChild(el('option', { value: k, metin: T.BOYUTLAR[k].simge + ' ' + T.BOYUTLAR[k].ad })));
+    sec.value = s.boyut || '';
+    return el('div', { sinif: 'ao-boyut' }, [
+      el('span', { metin: '📊 Analiz başlığı' }), sec,
+      el('span', { sinif: 'ao-ipucu', metin: 'Sonuçlarda bu sorunun puanı seçilen başlık altında (sınıf bazında) toplanır.' })
+    ]);
   }
 
   /** "Bu soruyu yalnızca şu durumda göster" */
@@ -1045,6 +1073,7 @@
         const dolu = (s.secenekler || []).filter(x => String(x).trim());
         if (dolu.length < 2) ekle('En az iki seçenek olmalı.', 'hata');
         if ((s.secenekler || []).length !== dolu.length) ekle('Boş seçenek var (velilere gösterilmez).');
+        if (s.ornekSecenekler) ekle('Seçenekler örnek olarak yazıldı; okulunuza göre düzenleyin (ör. gerçek sınıf adları).');
         const kume = {};
         dolu.forEach(x => { const k = x.trim().toLocaleLowerCase('tr'); if (kume[k]) ekle('"' + x + '" seçeneği birden fazla yazılmış.'); kume[k] = 1; });
       }
@@ -1129,9 +1158,21 @@
     if (durum.depo && durum.gorunum === 'liste' && !durum.yukleniyor) listeyiYukle();
   }
 
+  function kaydedilmemisVarMi() { return durum.gorunum === 'duzenle' && durum.degisti; }
+
+  /** Oturum kapanınca açık formu ve listeyi bellekten temizler */
+  function sifirla() {
+    durum.gorunum = 'liste';
+    durum.form = null; durum.aktifId = null; durum.seciliId = null;
+    durum.degisti = false; durum.kayitlar = [];
+    if (durum.kapsayici) durum.kapsayici.innerHTML = '';
+  }
+
   kok.AnketOlusturucu = {
     baslat,
     sekmeAcildi,
+    kaydedilmemisVarMi,
+    sifirla,
     denetle,
     _durum: durum // test için
   };

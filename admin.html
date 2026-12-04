@@ -697,6 +697,10 @@ function loginGoogle() {
 }
 
 function logout() {
+  if (window.AnketOlusturucu && AnketOlusturucu.kaydedilmemisVarMi()
+      && !confirm('Anket oluşturucuda kaydedilmemiş değişiklikler var. Yine de çıkılsın mı?')) return;
+  if (window.AnketOlusturucu) AnketOlusturucu.sifirla();
+  olusturucuBasladi = false; // sonraki girişte oluşturucu liste ekranından başlar
   auth.signOut().then(() => {
     document.getElementById('app').classList.remove('active');
     document.getElementById('loginScreen').style.display = 'flex';

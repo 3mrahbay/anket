@@ -23,6 +23,15 @@
     'Hiç memnun değilim', 'Memnun değilim', 'Kararsızım', 'Memnunum', 'Çok memnunum'
   ];
 
+  // Sonuç analizinde soruların gruplandığı başlıklar (isteğe bağlı "boyut" alanı)
+  const BOYUTLAR = {
+    donem:    { ad: 'Dönem', simge: '🍂' },
+    sinif:    { ad: 'Sınıf süreçleri', simge: '🏫' },
+    ogretmen: { ad: 'Öğretmen (dolaylı)', simge: '🧑‍🏫' },
+    iletisim: { ad: 'İletişim', simge: '💬' },
+    hizmet:   { ad: 'Ortam ve hizmetler', simge: '🍎' }
+  };
+
   const IFADELER = [
     { deger: 1, simge: '😞', etiket: 'Çok kötü' },
     { deger: 2, simge: '🙁', etiket: 'Kötü' },
@@ -102,6 +111,7 @@
     yeni.aciklama = soru.aciklama || '';
     if (yeniTip !== 'bolum') yeni.zorunlu = !!soru.zorunlu;
     yeni.kosul = soru.kosul || null;
+    if (soru.boyut) yeni.boyut = soru.boyut;
     if (TIPLER[yeniTip].secenekli && Array.isArray(soru.secenekler) && soru.secenekler.length) {
       yeni.secenekler = soru.secenekler.slice();
     }
@@ -582,6 +592,7 @@
     GRUP_SIRASI,
     MEMNUNIYET_SUTUNLARI,
     IFADELER,
+    BOYUTLAR,
     yeniId,
     varsayilanSoru,
     tipDegistir,

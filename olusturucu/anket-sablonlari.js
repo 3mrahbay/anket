@@ -17,6 +17,7 @@
     kisa: (baslik, o) => Object.assign({ id: id(), tip: 'kisaMetin', baslik, aciklama: '', zorunlu: false, kosul: null }, o),
     uzun: (baslik, o) => Object.assign({ id: id(), tip: 'uzunMetin', baslik, aciklama: '', zorunlu: false, kosul: null }, o),
     tek: (baslik, secenekler, o) => Object.assign({ id: id(), tip: 'tekSecim', baslik, aciklama: '', zorunlu: false, kosul: null, secenekler, digerSecenegi: false }, o),
+    acilir: (baslik, secenekler, o) => Object.assign({ id: id(), tip: 'acilirListe', baslik, aciklama: '', zorunlu: false, kosul: null, secenekler, digerSecenegi: false }, o),
     coklu: (baslik, secenekler, o) => Object.assign({ id: id(), tip: 'cokluSecim', baslik, aciklama: '', zorunlu: false, kosul: null, secenekler, digerSecenegi: false, enFazlaSecim: 0 }, o),
     evetHayir: (baslik, o) => Object.assign({ id: id(), tip: 'evetHayir', baslik, aciklama: '', zorunlu: false, kosul: null }, o),
     yildiz: (baslik, o) => Object.assign({ id: id(), tip: 'yildiz', baslik, aciklama: '', zorunlu: false, kosul: null, yildizSayisi: 5 }, o),
@@ -76,7 +77,7 @@
             'ZEKY uygulaması üzerinden bilgilendirme',
             'Etkinlik ve duyuruların zamanında iletilmesi',
             'Sorun ve taleplerin çözüme kavuşturulması'
-          ], MEMNUNIYET.slice(), { zorunlu: true }),
+          ], MEMNUNIYET.slice(), { zorunlu: true, boyut: 'iletisim' }),
           S.bolum('Ortam ve hizmetler'),
           S.matris('Okul ortamı ve hizmetleri nasıl buluyorsunuz?', [
             'Temizlik ve hijyen',
@@ -84,7 +85,7 @@
             'Yemekler ve beslenme',
             'Sınıf ortamı ve materyaller',
             'Bahçe ve açık alanlar'
-          ], MEMNUNIYET.slice(), { zorunlu: true }),
+          ], MEMNUNIYET.slice(), { zorunlu: true, boyut: 'hizmet' }),
           S.bolum('Görüşleriniz'),
           S.coklu('Okulumuzda en çok neyi beğeniyorsunuz?', [
             'Montessori yaklaşımı', 'Orman okulu', 'Öğretmenler', 'Değerler eğitimi', 'Sıcak ve aile gibi ortam',
@@ -96,6 +97,73 @@
         ],
         ayarlar: { anonim: true, tesekkurMesaji: 'Katkınız için çok teşekkür ederiz. Görüşleriniz yeni dönem planımıza yansıyacak.' }
       })
+    },
+    {
+      // Dönem sonu: dönemi, sınıf süreçlerini ve öğretmeni DOLAYLI değerlendirir.
+      // Öğretmen adı geçmez; sorular velinin gözlemine dayanır. "boyut" alanı
+      // sonuç analizinde puanların gruplanması içindir (sınıf bazında).
+      kod: 'donem-sonu',
+      ad: 'Dönem Sonu Değerlendirmesi',
+      simge: '🍂',
+      ozet: 'Dönemi, sınıf süreçlerini ve öğretmeni dolaylı olarak sınıf bazında değerlendirir.',
+      sure: '~5 dk',
+      uret: () => {
+        const rahatsiz = S.evetHayir('Bu dönem çocuğunuzun sınıfıyla ilgili sizi rahatsız eden bir durum oldu mu?', { boyut: 'sinif' });
+        return {
+          baslik: 'Dönem Sonu Değerlendirme Anketi',
+          aciklama: 'Değerli velimiz, bu dönemi birlikte değerlendirmek istiyoruz. Sınıfınızdaki süreçlere dair gözlemleriniz, yeni dönemde çocuklarımıza daha iyi bir sınıf ortamı hazırlamamıza yardımcı olacak. Anket yaklaşık 5 dakika sürer.',
+          sorular: [
+            S.bolum('Sınıfınız', 'Sonuçlar sınıf bazında, tek tek veliler görünmeden değerlendirilir.'),
+            S.acilir('Çocuğunuzun sınıfı', ['Sınıf 1', 'Sınıf 2', 'Sınıf 3'], { zorunlu: true, ornekSecenekler: true }),
+
+            S.bolum('Dönemi değerlendirme'),
+            S.yildiz('Bu dönemi genel olarak nasıl değerlendirirsiniz?', { zorunlu: true, boyut: 'donem' }),
+            S.ifade('Çocuğunuz bu dönemi nasıl geçirdi?', { zorunlu: true, boyut: 'donem' }),
+            S.matris('Bu dönem aşağıdaki alanlardan memnuniyetiniz', [
+              'Montessori sınıf çalışmaları',
+              'Orman okulu çalışmaları',
+              'Değerler eğitimi',
+              'İngilizce',
+              'Branş dersleri',
+              'Etkinlikler ve kutlamalar'
+            ], MEMNUNIYET.slice(), { zorunlu: true, boyut: 'donem' }),
+            S.coklu('Bu dönem çocuğunuzda en belirgin gelişimi hangi alanlarda gözlemlediniz?', [
+              'Öz bakım ve bağımsızlık', 'Dil ve iletişim', 'Arkadaşlık ve paylaşım', 'Dikkat ve odaklanma',
+              'Motor beceriler', 'Duygularını ifade etme', 'Özgüven', 'Merak ve öğrenme isteği'
+            ], { enFazlaSecim: 3, aciklama: 'En fazla 3 seçenek işaretleyin.', boyut: 'donem' }),
+
+            S.bolum('Sınıf süreçleri', 'Sınıfta günün nasıl işlediğine dair gözlemleriniz.'),
+            S.matris('Aşağıdaki ifadelere ne kadar katılıyorsunuz?', [
+              'Sınıf ortamı düzenli, sakin ve çocuğa göre hazırlanmış.',
+              'Çocuğum sınıfta kendi seçtiği çalışmalarla uğraşabiliyor.',
+              'Sınıfta yapılan çalışmalardan düzenli bilgi alıyorum.',
+              'Sınıf içi kurallar ve günlük akış tutarlı.',
+              'Çocuklar arası anlaşmazlıklar yapıcı biçimde çözülüyor.',
+              'Sınıfın temizliği ve öz bakım rutinlerine özen gösteriliyor.'
+            ], KATILIM.slice(), { zorunlu: true, boyut: 'sinif' }),
+            S.tek('Sınıftaki gelişmelerden ne sıklıkla haberdar oldunuz?', ['Her gün', 'Haftada birkaç kez', 'Haftada bir', 'Daha seyrek'], { boyut: 'sinif' }),
+            rahatsiz,
+            S.uzun('Kısaca anlatır mısınız?', { aciklama: 'Yanıtınız yalnızca yönetim tarafından okunur.', kosul: { soruId: rahatsiz.id, deger: 'evet' }, boyut: 'sinif' }),
+
+            S.bolum('Çocuğunuz ve sınıf ekibi', 'Çocuğunuzun sınıfındaki ilişkilerine dair gözlemleriniz.'),
+            S.matris('Aşağıdaki ifadelere ne kadar katılıyorsunuz?', [
+              'Çocuğum sınıfına giderken istekli ve mutlu.',
+              'Çocuğum evde sınıfından ve öğretmenlerinden sevgiyle bahsediyor.',
+              'Çocuğumun kendine özgü ihtiyaçları ve hızı dikkate alınıyor.',
+              'Çocuğumun duygularına ve sınırlarına saygı gösteriliyor.',
+              'Çocuğumun gelişimine dair gözlemler somut ve anlaşılır biçimde paylaşılıyor.',
+              'Bir sorumu ya da endişemi ilettiğimde ilgiyle karşılanıyor ve geri dönüş alıyorum.'
+            ], KATILIM.slice(), { zorunlu: true, boyut: 'ogretmen' }),
+            S.olcek('Çocuğunuzu sınıfına bırakırken kendinizi ne kadar içiniz rahat hissediyorsunuz?', 1, 10, 'Hiç rahat değilim', 'Tamamen rahatım', { zorunlu: true, boyut: 'ogretmen' }),
+
+            S.bolum('Yeni döneme bakış'),
+            S.uzun('Sınıfta yeni dönemde de devam etmesini istediğiniz şey nedir?', { boyut: 'sinif' }),
+            S.uzun('Sınıfta yeni dönemde değişmesini ya da gelişmesini istediğiniz şey nedir?', { boyut: 'sinif' }),
+            S.tek('Çocuğunuzun programı', PROGRAM.slice())
+          ],
+          ayarlar: { anonim: true, tesekkurMesaji: 'Teşekkür ederiz! Görüşleriniz sınıf ekiplerimizle birlikte yeni dönem planına yansıyacak.' }
+        };
+      }
     },
     {
       kod: 'uyum',

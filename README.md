@@ -13,10 +13,14 @@ Barındırma: GitHub Pages (`main` dalı, `CNAME`). Veri: Firebase `bcka-site` (
 Yönetim panelindeki "🧩 Anket Oluşturucu" sekmesi.
 - `anket-soru-tipleri.js` — 13 soru tipi + bölüm başlığı, koşullu gösterim, doğrulama ve form çizici.
   Veli sayfası da ileride bu dosyayı kullanacak (önizleme ile birebir aynı görünüm).
-- `anket-sablonlari.js` — okula özel hazır şablonlar (yıl sonu, uyum, hızlı nabız, orman okulu, branş dersleri, beslenme, etkinlik).
+- `anket-sablonlari.js` — okula özel hazır şablonlar (yıl sonu, dönem sonu, uyum, hızlı nabız, orman okulu, branş dersleri, beslenme, etkinlik).
 - `anket-depo.js` — Firestore kaydı. Formlar `anket_kampanyalari` koleksiyonunda `tur: 'form'`,
   okulun şablonları `tur: 'sablon'` olarak ve her zaman `aktif: false` tutulur; mevcut kurallarla çalışır
   (yazma: admin / müdür / eğitim koordinatörü).
 - `anket-olusturucu.js`, `anket-olusturucu.css`, `anket-form.css` — arayüz.
 
 Alerji/sağlık gibi özel nitelikli veriler anketle toplanmaz (KVKK).
+
+Sorulara isteğe bağlı `boyut` alanı verilebilir (`donem`, `sinif`, `ogretmen`, `iletisim`, `hizmet`).
+Sonuç analizinde puanlar bu başlıklar altında ve sınıf bazında toplanır. Dönem sonu şablonu öğretmeni
+adını anmadan, velinin sınıfa dair gözlemleriyle dolaylı olarak değerlendirir (`ogretmen` başlığı).

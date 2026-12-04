@@ -124,6 +124,9 @@
 .ao-rozet { font-size: 11px; background: var(--ao-zemin); border: 1px solid var(--ao-cizgi); padding: 2px 8px; border-radius: 20px; color: var(--ao-soluk); }
 .ao-rozet-zorunlu { color: var(--ao-hata); border-color: #f2cdc8; background: #fdf3f2; }
 .ao-rozet-kosul { color: #8a5a17; border-color: #f0d9b8; background: #fff8ee; }
+.ao-rozet-boyut { color: #2d5f3f; border-color: #cfe3d5; background: #eef5f0; }
+.ao-boyut { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; font-size: 13px; }
+.ao-boyut select { max-width: 230px; }
 .ao-rozet-sorun { color: #9a4a12; border-color: #f2c9a4; background: #fff3e8; }
 .ao-ozet-eylem { display: flex; flex-direction: column; opacity: 0; transition: opacity .15s; }
 .ao-soru-ozet:hover .ao-ozet-eylem, .ao-soru-ozet:focus-within .ao-ozet-eylem { opacity: 1; }
