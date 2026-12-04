@@ -32,6 +32,8 @@
   const KATILIM = ['Kesinlikle katılmıyorum', 'Katılmıyorum', 'Kararsızım', 'Katılıyorum', 'Kesinlikle katılıyorum'];
   const YAS = ['2 yaş', '3 yaş', '4 yaş', '5 yaş'];
   const PROGRAM = ['Tam gün', 'Yarım gün'];
+  // Okulun sınıfları (değişirse buradan güncellenir; şablondan açılan formlarda ayrıca düzenlenebilir)
+  const SINIFLAR = ['Lavanta Çiçekleri Sınıfı', 'Mimoza Çiçekleri Sınıfı', 'Yasemin Çiçekleri Sınıfı'];
 
   /** Anonim anketlerde analiz için kimlik açmayan iki gruplama sorusu */
   function tanimSorulari() {
@@ -114,7 +116,7 @@
           aciklama: 'Değerli velimiz, bu dönemi birlikte değerlendirmek istiyoruz. Sınıfınızdaki süreçlere dair gözlemleriniz, yeni dönemde çocuklarımıza daha iyi bir sınıf ortamı hazırlamamıza yardımcı olacak. Anket yaklaşık 5 dakika sürer.',
           sorular: [
             S.bolum('Sınıfınız', 'Sonuçlar sınıf bazında, tek tek veliler görünmeden değerlendirilir.'),
-            S.acilir('Çocuğunuzun sınıfı', ['Sınıf 1', 'Sınıf 2', 'Sınıf 3'], { zorunlu: true, ornekSecenekler: true }),
+            S.tek('Çocuğunuzun sınıfı', SINIFLAR.slice(), { zorunlu: true }),
 
             S.bolum('Dönemi değerlendirme'),
             S.yildiz('Bu dönemi genel olarak nasıl değerlendirirsiniz?', { zorunlu: true, boyut: 'donem' }),

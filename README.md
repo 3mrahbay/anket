@@ -4,7 +4,7 @@ anket.bircicekkoleji.com — Bir Çiçek Koleji Anaokulu veli geri bildirim site
 Barındırma: GitHub Pages (`main` dalı, `CNAME`). Veri: Firebase `bcka-site` (Firestore + Auth).
 
 ## Sayfalar
-- `index.html` — herkese açık özet sayfa
+- `index.html` — ZEKY Anket tanıtım sayfası (okullara yönelik; `anasayfa/` klasöründeki css/js ile, canlı örnek anket gerçek anket motorunu kullanır)
 - `gorusme.html` — görüşme sonrası veli anketi (Google girişi)
 - `404.html` — kişiye özel bağlantıyla memnuniyet anketi (`/anket/<token>`)
 - `admin.html` — yönetim paneli
