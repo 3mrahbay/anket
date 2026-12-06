@@ -138,17 +138,15 @@ a { color: inherit; }
 }
 .sablon-liste button:hover { background: rgba(255,255,255,.55); }
 .sablon-liste button[aria-pressed="true"] { background: var(--beyaz); box-shadow: inset 4px 0 0 var(--orman); }
-.sablon-simge { font-size: 24px; grid-row: span 2; text-align: center; }
+.sablon-simge { grid-row: span 2; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--beyaz); color: var(--orman); }
+.sablon-simge .ikon { width: 18px; height: 18px; }
+.sablon-liste button[aria-pressed="true"] .sablon-simge { background: var(--orman); color: #fff; }
 .sablon-ad { font: 700 18px var(--baslik); color: var(--orman); }
 .sablon-meta { font-size: 14px; color: var(--soluk); white-space: nowrap; grid-row: span 2; text-align: right; }
 .sablon-ozet { font-size: 15px; color: var(--soluk); grid-column: 2; }
 .sablon-onizleme { position: sticky; top: 96px; }
 
 /* ---------- Soru tipleri ---------- */
-.tipler { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 48px; }
-.tip { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; background: #F5F7F5; border: 1px solid var(--cizgi); font-size: 15px; }
-.tip strong { font-weight: 700; color: var(--orman); white-space: nowrap; }
-.tip span { color: var(--soluk); }
 .ozellikler, .guven { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
 .ozellikler h3, .guven h3 { font-size: 20px; margin-bottom: 8px; }
 .ozellikler p, .guven p { color: var(--soluk); font-size: 16px; }
@@ -227,5 +225,46 @@ a { color: inherit; }
   .nps-dagilim { height: 140px; gap: 4px; }
   .sablon-liste button { grid-template-columns: 30px minmax(0, 1fr); }
   .sablon-meta { grid-row: auto; grid-column: 2; text-align: left; }
-  .tip { border-radius: 16px; flex-wrap: wrap; gap: 2px 8px; }
+}
+
+/* ---------- Renk dili (oluşturucu ve veli formuyla aynı) ---------- */
+.g-metin { --g: #2F6BD8; --gz: #EAF1FD; }
+.g-secim { --g: #7454E8; --gz: #F1EDFE; }
+.g-puan  { --g: #D97706; --gz: #FFF3E0; }
+.g-diger { --g: #C43D72; --gz: #FCEBF2; }
+.ikon { width: 1.1em; height: 1.1em; flex: none; vertical-align: -0.18em; }
+.ikon-yer { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--filiz); color: var(--orman); margin-right: 10px; vertical-align: middle; }
+.ikon-yer .ikon { width: 18px; height: 18px; }
+.guven .ikon-yer { background: #EFEBFA; color: #5B47B0; }
+.ozellikler .ikon-yer { background: #FBF3D8; color: #8A6300; }
+.ozellikler h3, .guven h3 { display: flex; align-items: center; }
+
+.renk-anahtari { list-style: none; padding: 0; margin: 0 0 24px; display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 15px; color: var(--soluk); }
+.renk-anahtari li { display: inline-flex; align-items: center; gap: 8px; }
+.renk-anahtari i { width: 14px; height: 14px; border-radius: 4px; background: var(--g); }
+
+/* ---------- Soru tipi gezgini ---------- */
+.gezgin { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 32px; align-items: start; margin-bottom: 56px; }
+.gezgin-liste { display: flex; flex-direction: column; gap: 2px; }
+.gezgin-grup { font-size: 13px; font-weight: 700; color: var(--g); padding: 14px 8px 6px; }
+.gezgin-grup:first-child { padding-top: 0; }
+.gezgin-tip { display: flex; align-items: center; gap: 12px; width: 100%; padding: 7px 10px 7px 7px; border: none; border-radius: 12px; background: transparent; font: 500 15.5px var(--govde); color: var(--murekkep); text-align: left; cursor: pointer; transition: background .15s; }
+.gezgin-tip:hover { background: var(--gz); }
+.tip-karo { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--gz); color: var(--g); transition: background .15s, color .15s; }
+.tip-karo .ikon { width: 18px; height: 18px; }
+.gezgin-tip[aria-selected="true"] { background: var(--gz); font-weight: 700; }
+.gezgin-tip[aria-selected="true"] .tip-karo { background: var(--g); color: #fff; }
+.gezgin-sahne { position: sticky; top: 96px; }
+.gezgin-kart { border-radius: 24px; background: #F7F8F6; border: 1px solid var(--cizgi); padding: clamp(10px, 2vw, 24px); min-height: 300px; box-shadow: 0 24px 50px -36px rgba(31,68,48,.45); }
+.gezgin-kart .af-form { background: transparent; padding: 0; }
+.gezgin-kart .af-ilerleme { display: none; }
+.gezgin-kart .af-kart { margin-bottom: 0; padding: clamp(16px, 2.4vw, 26px); }
+.gezgin-not { margin-top: 12px; font-size: 15px; color: var(--soluk); }
+@media (max-width: 860px) {
+  .gezgin { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .gezgin-liste { flex-direction: row; overflow-x: auto; gap: 6px; padding-bottom: 6px; scroll-snap-type: x proximity; }
+  .gezgin-grup { display: none; }
+  .gezgin-tip { flex: none; width: auto; scroll-snap-align: start; border: 1px solid var(--cizgi); background: #fff; padding: 6px 12px 6px 6px; font-size: 14.5px; }
+  .gezgin-tip .tip-karo { width: 28px; height: 28px; }
+  .gezgin-sahne { position: static; }
 }

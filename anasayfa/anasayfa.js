@@ -15,7 +15,7 @@
   npsSoru.baslik = 'Okulumuzu bir yakınınıza önerme olasılığınız nedir?'; // tanıtımda okul adı geçmesin
   const acikSorular = kahramanFormu.sorular.filter(s => s.tip === 'uzunMetin');
   const kahramanKutu = document.getElementById('kahramanForm');
-  let kahramanYanitlari = {};
+  const kahramanYanitlari = {};
 
   function grupSinifi(puan) { return puan <= 6 ? 'n-elestiren' : puan <= 8 ? 'n-pasif' : 'n-destekci'; }
 
@@ -61,24 +61,15 @@
   }
 
   function kahramaniCiz() {
-    const denetci = T.formuCiz(kahramanKutu, kahramanFormu, {
+    T.formuCiz(kahramanKutu, kahramanFormu, {
+      gorunum: 'adim',
+      girisEkrani: false,
       yanitlar: kahramanYanitlari,
-      onDegisim: sonucuCiz
+      onDegisim: sonucuCiz,
+      onGonder: async () => {},
+      tesekkurNotu: 'Bu bir örnek anketti; yanıtınız hiçbir yere kaydedilmedi. Sonucun nasıl göründüğüne yandan bakabilirsiniz.',
+      yenidenDoldur: true
     });
-    const gonder = el('button', {
-      type: 'button', sinif: 'af-gonder', metin: 'Gönder',
-      onclick: () => {
-        if (denetci.dogrula().length) return;
-        kahramanKutu.innerHTML = '';
-        kahramanKutu.appendChild(el('div', { sinif: 'af-form' }, [el('div', { sinif: 'af-kart af-tesekkur' }, [
-          el('div', { sinif: 'af-tesekkur-simge', metin: '🌼' }),
-          el('h2', { metin: 'Teşekkürler!' }),
-          el('p', { metin: 'Bu bir örnek anketti; yanıtınız hiçbir yere kaydedilmedi. Sonucun yanda nasıl göründüğüne bakabilirsiniz.' }),
-          el('button', { type: 'button', sinif: 'af-gonder', metin: 'Yeniden doldur', onclick: () => { kahramanYanitlari = {}; kahramaniCiz(); sonucuCiz(); } })
-        ])]));
-      }
-    });
-    kahramanKutu.querySelector('.af-form').appendChild(el('div', { sinif: 'af-gonder-alani' }, [gonder]));
   }
 
   kahramaniCiz();
@@ -102,7 +93,7 @@
     sablonListe.appendChild(el('li', null, [el('button', {
       type: 'button', 'data-kod': t.kod, 'aria-pressed': 'false', onclick: () => sablonGoster(t.kod)
     }, [
-      el('span', { sinif: 'sablon-simge', 'aria-hidden': 'true', metin: t.simge }),
+      el('span', { sinif: 'sablon-simge', 'aria-hidden': 'true' }, [T.ikon(t.ikon || 'file-text')]),
       el('span', { sinif: 'sablon-ad', metin: t.ad }),
       el('span', { sinif: 'sablon-meta', metin: SB.soruSayisi(f) + ' soru, ' + t.sure.replace('~', 'yaklaşık ') }),
       el('span', { sinif: 'sablon-ozet', metin: t.ozet })
@@ -110,12 +101,59 @@
   });
   sablonGoster(sablonlar[0].kod);
 
-  // ---------- Soru tipleri ----------
+  // ---------- Soru tipi gezgini: her tip velinin göreceği haliyle ----------
+  const ORNEK_SORULAR = {
+    kisaMetin:  { baslik: 'Çocuğunuz evde en çok hangi oyunu oynuyor?' },
+    uzunMetin:  { baslik: 'Bu dönem sınıfta en çok neyi beğendiniz?' },
+    tekSecim:   { baslik: 'Sınıftaki gelişmelerden ne sıklıkla haberdar oldunuz?', secenekler: ['Her gün', 'Haftada birkaç kez', 'Haftada bir', 'Daha seyrek'] },
+    cokluSecim: { baslik: 'Çocuğunuzda en çok hangi alanlarda gelişim gördünüz?', secenekler: ['Öz bakım', 'Dil ve iletişim', 'Arkadaşlık', 'Motor beceriler', 'Özgüven'], enFazlaSecim: 3 },
+    acilirListe:{ baslik: 'Çocuğunuzun yaşı', secenekler: ['2 yaş', '3 yaş', '4 yaş', '5 yaş'] },
+    evetHayir:  { baslik: 'Orman okulu günleri için hazırlık bilgisi yeterli mi?' },
+    siralama:   { baslik: 'Sizin için en önemli olanları sıralayın.', secenekler: ['Güvenlik', 'Öğretmen ilgisi', 'Beslenme', 'Açık hava zamanı'] },
+    yildiz:     { baslik: 'Bu dönemi genel olarak nasıl değerlendirirsiniz?' },
+    ifade:      { baslik: 'Çocuğunuz uyum haftalarını nasıl geçirdi?' },
+    olcek:      { baslik: 'Çocuğunuzu sınıfına bırakırken içiniz ne kadar rahat?', olcek: { min: 1, max: 10, solEtiket: 'Hiç rahat değilim', sagEtiket: 'Tamamen rahatım' } },
+    nps:        { baslik: 'Okulumuzu bir yakınınıza önerme olasılığınız nedir?' },
+    matris:     { baslik: 'Aşağıdaki alanlardan memnuniyetiniz', satirlar: ['Yemekler', 'Temizlik', 'İletişim'] },
+    tarih:      { baslik: 'Veli görüşmesi için uygun olduğunuz gün' }
+  };
   const tipListe = document.getElementById('tipListe');
-  Object.keys(T.TIPLER).filter(k => !T.TIPLER[k].soruDegil).forEach(k => {
-    const t = T.TIPLER[k];
-    tipListe.appendChild(el('span', { sinif: 'tip' }, [el('strong', { metin: t.ad }), el('span', { metin: t.aciklama })]));
+  const tipSahne = document.getElementById('tipSahne');
+  const tipNot = document.getElementById('tipNot');
+  const tipDugmeleri = {};
+  function tipGoster(k, odak) {
+    const soru = Object.assign(T.varsayilanSoru(k), ORNEK_SORULAR[k] || {}, { id: 'ornek_' + k });
+    T.formuCiz(tipSahne, { baslik: '', sorular: [soru], ayarlar: { anonim: true } }, { gorunum: 'tek-sayfa', baslikGizle: true, yanitlar: {} });
+    tipNot.textContent = T.TIPLER[k].ad + ': ' + T.TIPLER[k].aciklama + '.';
+    Object.keys(tipDugmeleri).forEach(x => {
+      tipDugmeleri[x].setAttribute('aria-selected', String(x === k));
+      tipDugmeleri[x].tabIndex = x === k ? 0 : -1;
+    });
+    if (odak) tipDugmeleri[k].focus();
+  }
+  const tipSirasi = Object.keys(T.TIPLER).filter(k => !T.TIPLER[k].soruDegil);
+  T.GRUP_SIRASI.forEach(g => {
+    const kodlar = tipSirasi.filter(k => T.TIPLER[k].grup === g);
+    if (!kodlar.length) return;
+    tipListe.appendChild(el('div', { sinif: 'gezgin-grup g-' + T.GRUPLAR[g].kod, metin: g === 'Diğer' ? 'Tarih' : g === 'Metin' ? 'Yazılı yanıt' : g }));
+    kodlar.forEach(k => {
+      const d = el('button', {
+        type: 'button', role: 'tab', sinif: 'gezgin-tip g-' + T.grupKodu(k), 'aria-selected': 'false', 'data-tip': k,
+        onclick: () => tipGoster(k),
+        onkeydown: e => {
+          const i = tipSirasi.indexOf(k);
+          if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); tipGoster(tipSirasi[(i + 1) % tipSirasi.length], true); }
+          if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); tipGoster(tipSirasi[(i - 1 + tipSirasi.length) % tipSirasi.length], true); }
+        }
+      }, [el('span', { sinif: 'tip-karo' }, [T.ikon(T.TIPLER[k].ikon)]), el('span', { metin: T.TIPLER[k].ad })]);
+      tipDugmeleri[k] = d;
+      tipListe.appendChild(d);
+    });
   });
+  tipGoster('ifade');
+
+  // Başlıklardaki ikon yerleri
+  document.querySelectorAll('.ikon-yer[data-ikon]').forEach(y => y.appendChild(T.ikon(y.dataset.ikon)));
 
   // ---------- Sınıf bazında değerlendirme (örnek veri) ----------
   const ORNEK_SINIFLAR = [
