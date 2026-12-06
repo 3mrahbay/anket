@@ -326,3 +326,5 @@
   .ao-telefon-ekran { height: 640px; }
 }
 .ao-bolum-ozet .ao-rozet-tip { color: var(--ao-ana); background: #E9F1EA; }
+/* Bölüm başlığı bir soru değil; markanın yeşilini kullanır */
+.ao-bolum-ozet, .ao-soru-duzen:has(.ao-tip-karo[title="Bölüm başlığı"]) { --ao-g: var(--ao-ana); --ao-gz: #E9F1EA; }
