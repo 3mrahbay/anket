@@ -11,6 +11,15 @@
   const T = kok.AnketSoruTipleri;
   const SB = kok.AnketSablonlari;
   const el = T.el;
+  const ik = (ad, sinif) => T.ikon(ad, sinif);
+  /** Soru tipinin renkli ikon karosu */
+  function tipKarosu(tip, buyuk) {
+    const t = T.TIPLER[tip] || { ikon: 'circle-help', grup: 'Diğer' };
+    return el('span', { sinif: 'ao-tip-karo ao-g-' + T.grupKodu(tip) + (buyuk ? ' ao-tip-karo-buyuk' : ''), title: t.ad }, [ik(t.ikon)]);
+  }
+  function ikonDugme(ikon, baslik, ek) {
+    return el('button', Object.assign({ type: 'button', sinif: 'ao-ikon', title: baslik, 'aria-label': baslik }, ek || {}), [ik(ikon)]);
+  }
 
   const durum = {
     kapsayici: null,
@@ -26,7 +35,6 @@
     sonKayit: null,
     sagPanel: 'onizleme', // 'onizleme' | 'ayarlar'
     onizlemeYanitlari: {},
-    onizlemeGonderildi: false,
     odak: null            // yeniden çizimden sonra odaklanacak öğe seçicisi
   };
 
@@ -89,7 +97,7 @@
         el('h2', { metin: 'Anket Oluşturucu' }),
         el('p', { metin: 'Okula özel anketlerinizi hazır şablonlardan ya da sıfırdan hazırlayın. Hazırladığınız formlar kampanyalarda velilere gönderilecek.' })
       ]),
-      el('button', { sinif: 'btn btn-primary', onclick: () => sablonGalerisi(), metin: '+ Yeni anket' })
+      el('button', { sinif: 'btn btn-primary ao-ikonlu', onclick: () => sablonGalerisi() }, [ik('plus'), el('span', { metin: 'Yeni anket' })])
     ]));
 
     if (durum.yukleniyor) {
@@ -169,10 +177,10 @@
         type: 'button', sinif: 'ao-sablon' + (seciliKod === t.kod ? ' ao-secili' : ''), 'data-kod': t.kod,
         onclick: () => secildi(t.kod)
       }, [
-        el('span', { sinif: 'ao-sablon-simge', metin: t.simge }),
+        el('span', { sinif: 'ao-sablon-simge' }, [ik(t.ikon || 'file-text')]),
         el('strong', { metin: t.ad }),
         el('span', { sinif: 'ao-sablon-ozet', metin: t.ozet }),
-        el('span', { sinif: 'ao-sablon-alt', metin: form ? SB.soruSayisi(form) + ' soru · ' + t.sure : 'Boş başlangıç' })
+        el('span', { sinif: 'ao-sablon-alt', metin: form ? SB.soruSayisi(form) + ' soru, ' + t.sure.replace('~', 'yaklaşık ') : 'Boş başlangıç' })
       ]));
     });
     return izgara;
@@ -199,19 +207,20 @@
           type: 'button', sinif: 'ao-sablon' + (seciliOzel === s.id ? ' ao-secili' : ''),
           onclick: () => { seciliOzel = s.id; yenile(); }
         }, [
-          el('span', { sinif: 'ao-sablon-simge', metin: '🏫' }),
+          el('span', { sinif: 'ao-sablon-simge' }, [ik('school')]),
           el('strong', { metin: s.baslik || 'Başlıksız şablon' }),
           el('span', { sinif: 'ao-sablon-alt', metin: SB.soruSayisi(s) + ' soru' })
         ])));
         sol.appendChild(iz);
       }
 
-      const onizlemeKutu = el('div', { sinif: 'ao-telefon' });
+      const onizlemeEkran = el('div', { sinif: 'ao-telefon-ekran' });
+      const onizlemeKutu = el('div', { sinif: 'ao-telefon' }, [onizlemeEkran]);
       const formVerisi = seciliOzel
         ? SB.idleriYenile(ozelSablonlar.find(s => s.id === seciliOzel))
         : SB.sablondanForm(seciliKod);
       if (!formVerisi.baslik && seciliKod === 'bos') formVerisi.baslik = 'Yeni anket';
-      T.formuCiz(onizlemeKutu, formVerisi, { onizleme: true, yanitlar: {} });
+      T.formuCiz(onizlemeEkran, formVerisi, { onizleme: true, yanitlar: {}, gorunum: 'tek-sayfa' });
 
       const sag = el('div', { sinif: 'ao-galeri-sag' }, [
         el('div', { sinif: 'ao-galeri-sag-ust' }, [
@@ -250,7 +259,6 @@
     durum.degisti = !id;
     durum.sonKayit = null;
     durum.onizlemeYanitlari = {};
-    durum.onizlemeGonderildi = false;
     durum.sagPanel = 'onizleme';
     durum.gorunum = 'duzenle';
     if (!form.baslik) durum.odak = '[data-alan="form-baslik"]';
@@ -368,7 +376,6 @@
 
   function degistir(yapisal) {
     durum.degisti = true;
-    durum.onizlemeGonderildi = false;
     ustCubukGuncelle();
     if (yapisal) soruListesiniYenile();
     onizlemeyiPlanla();
@@ -413,18 +420,16 @@
     orta.appendChild(soruListesiKutu);
     orta.appendChild(el('div', { sinif: 'ao-alt-ekle' }, [
       el('span', { sinif: 'ao-ipucu', metin: 'Soru eklemek için soldaki listeden bir tip seçin ya da:' }),
-      el('button', { sinif: 'btn btn-sm btn-secondary', metin: '+ Çoktan seçmeli', onclick: () => soruEkle('tekSecim') }),
-      el('button', { sinif: 'btn btn-sm btn-secondary', metin: '+ Yıldız puanı', onclick: () => soruEkle('yildiz') }),
-      el('button', { sinif: 'btn btn-sm btn-secondary', metin: '+ Uzun yanıt', onclick: () => soruEkle('uzunMetin') })
+      ...['tekSecim', 'yildiz', 'uzunMetin'].map(k => el('button', { type: 'button', sinif: 'ao-hizli-ekle', onclick: () => soruEkle(k) }, [tipKarosu(k), el('span', { metin: T.TIPLER[k].ad })]))
     ]));
     govde.appendChild(orta);
     soruListesiniYenile();
 
     const sag = el('div', { sinif: 'ao-sag' });
     sag.appendChild(el('div', { sinif: 'ao-sag-sekmeler' }, [
-      el('button', { type: 'button', sinif: durum.sagPanel === 'onizleme' ? 'ao-aktif' : '', metin: '📱 Veli görünümü', onclick: () => { durum.sagPanel = 'onizleme'; ciz(); } }),
+      el('button', { type: 'button', sinif: durum.sagPanel === 'onizleme' ? 'ao-aktif' : '', onclick: () => { durum.sagPanel = 'onizleme'; ciz(); } }, [ik('smartphone'), el('span', { metin: 'Veli görünümü' })]),
       el('button', { type: 'button', sinif: durum.sagPanel === 'ayarlar' ? 'ao-aktif' : '', 'data-test': 'ayarlar-sekmesi', onclick: () => { durum.sagPanel = 'ayarlar'; ciz(); } },
-        ['⚙️ Ayarlar & denetim', denetimSayaci()])
+        [ik('settings-2'), el('span', { metin: 'Ayarlar ve denetim' }), denetimSayaci()])
     ]));
     onizlemeAlani = el('div', { sinif: 'ao-sag-icerik' });
     sag.appendChild(onizlemeAlani);
@@ -446,10 +451,10 @@
     let durumMetni, durumSinifi;
     if (durum.kaydediliyor) { durumMetni = 'Kaydediliyor…'; durumSinifi = 'ao-durum-bekle'; }
     else if (durum.degisti) { durumMetni = durum.aktifId ? 'Kaydedilmemiş değişiklikler' : 'Henüz kaydedilmedi'; durumSinifi = 'ao-durum-uyari'; }
-    else if (durum.sonKayit) { durumMetni = 'Kaydedildi · ' + new Date(durum.sonKayit).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }); durumSinifi = 'ao-durum-tamam'; }
+    else if (durum.sonKayit) { durumMetni = 'Kaydedildi, saat ' + new Date(durum.sonKayit).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }); durumSinifi = 'ao-durum-tamam'; }
     else { durumMetni = 'Kayıtlı'; durumSinifi = 'ao-durum-tamam'; }
     ustCubuk.innerHTML = '';
-    ustCubuk.appendChild(el('button', { sinif: 'btn btn-secondary', metin: '← Formlar', onclick: async () => { if (await gecisOnayi()) { durum.degisti = false; listeyiYukle(); } } }));
+    ustCubuk.appendChild(el('button', { sinif: 'btn btn-secondary ao-ikonlu', onclick: async () => { if (await gecisOnayi()) { durum.degisti = false; listeyiYukle(); } } }, [ik('chevron-left'), el('span', { metin: 'Formlar' })]));
     ustCubuk.appendChild(el('div', { sinif: 'ao-ust-baslik' }, [
       el('span', { sinif: 'ao-etiket ' + (sablonMu ? 'ao-etiket-sablon' : 'ao-etiket-taslak'), metin: sablonMu ? 'Şablon' : 'Anket formu' }),
       el('strong', { metin: durum.form.baslik || 'Başlıksız anket' }),
@@ -467,13 +472,13 @@
   function paletCiz() {
     const palet = el('div', { sinif: 'ao-palet' }, [el('div', { sinif: 'ao-palet-baslik', metin: 'Soru ekle' })]);
     T.GRUP_SIRASI.forEach(grup => {
-      palet.appendChild(el('div', { sinif: 'ao-palet-grup', metin: grup }));
+      palet.appendChild(el('div', { sinif: 'ao-palet-grup ao-g-' + T.GRUPLAR[grup].kod }, [el('i'), el('span', { metin: grup })]));
       Object.keys(T.TIPLER).filter(k => T.TIPLER[k].grup === grup).forEach(k => {
         const tip = T.TIPLER[k];
         palet.appendChild(el('button', {
           type: 'button', sinif: 'ao-palet-oge', title: tip.aciklama, 'data-tip': k,
           onclick: () => soruEkle(k)
-        }, [el('span', { sinif: 'ao-palet-simge', metin: tip.simge }), el('span', { metin: tip.ad })]));
+        }, [tipKarosu(k), el('span', { sinif: 'ao-palet-ad', metin: tip.ad })]));
       });
     });
     return palet;
@@ -501,7 +506,7 @@
     const sorular = durum.form.sorular;
     if (!sorular.length) {
       kutu.appendChild(el('div', { sinif: 'ao-kart ao-bos-soru' }, [
-        el('div', { sinif: 'ao-bos-simge', metin: '🧩' }),
+        el('div', { sinif: 'ao-bos-simge' }, [ik('layout-template')]),
         el('p', { metin: 'Bu ankette henüz soru yok. Soldan bir soru tipi seçerek başlayın.' })
       ]));
     }
@@ -557,32 +562,33 @@
   }
 
   function soruOzeti(s, i, no) {
-    const tip = T.TIPLER[s.tip] || { ad: s.tip, simge: '?' };
+    const tip = T.TIPLER[s.tip] || { ad: s.tip, ikon: 'circle-help' };
     const kaynak = s.kosul && s.kosul.soruId && durum.form.sorular.find(x => x.id === s.kosul.soruId);
     const sorunlar = denetle(durum.form).filter(d => d.soruId === s.id);
     const kart = el('div', Object.assign({
-      sinif: 'ao-kart ao-soru-ozet' + (s.tip === 'bolum' ? ' ao-bolum-ozet' : '') + (sorunlar.length ? ' ao-sorunlu' : ''),
+      sinif: 'ao-kart ao-soru-ozet ao-g-' + T.grupKodu(s.tip) + (s.tip === 'bolum' ? ' ao-bolum-ozet' : '') + (sorunlar.length ? ' ao-sorunlu' : ''),
       'data-soru-kart': s.id, tabindex: '0',
       onclick: e => { if (e.target.closest('button')) return; soruSec(s.id); },
       onkeydown: e => { if (e.key === 'Enter' && e.target === e.currentTarget) soruSec(s.id); }
     }, surukleOzellikleri(s, i)), [
-      el('span', { sinif: 'ao-tutamac', 'data-surukle': '1', title: 'Sürükleyerek taşıyın', metin: '⋮⋮' }),
+      el('span', { sinif: 'ao-tutamac', 'data-surukle': '1', title: 'Sürükleyerek taşıyın' }, [ik('grip-vertical')]),
+      tipKarosu(s.tip),
       el('div', { sinif: 'ao-ozet-govde' }, [
         el('div', { sinif: 'ao-ozet-ust' }, [
           s.tip === 'bolum' ? null : el('span', { sinif: 'ao-no', metin: no + '.' }),
           el('span', { sinif: 'ao-ozet-baslik' + (s.baslik ? '' : ' ao-soluk'), metin: s.baslik || '(Soru metni yazılmadı)' })
         ]),
         el('div', { sinif: 'ao-rozetler' }, [
-          el('span', { sinif: 'ao-rozet', metin: tip.simge + ' ' + tip.ad }),
-          s.zorunlu ? el('span', { sinif: 'ao-rozet ao-rozet-zorunlu', metin: 'Zorunlu' }) : null,
-          s.boyut && T.BOYUTLAR[s.boyut] ? el('span', { sinif: 'ao-rozet ao-rozet-boyut', title: 'Sonuç analizinde bu başlık altında toplanır', metin: '📊 ' + T.BOYUTLAR[s.boyut].ad }) : null,
-          kaynak ? el('span', { sinif: 'ao-rozet ao-rozet-kosul', metin: '↳ Koşullu: "' + kisalt(kaynak.baslik, 30) + '" = ' + kosulEtiketi(kaynak, s.kosul.deger) }) : null,
-          sorunlar.length ? el('span', { sinif: 'ao-rozet ao-rozet-sorun', metin: '⚠ ' + sorunlar[0].mesaj }) : null
+          el('span', { sinif: 'ao-rozet ao-rozet-tip', metin: tip.ad }),
+          s.zorunlu ? el('span', { sinif: 'ao-rozet ao-rozet-zorunlu' }, [ik('asterisk'), el('span', { metin: 'Zorunlu' })]) : null,
+          s.boyut && T.BOYUTLAR[s.boyut] ? el('span', { sinif: 'ao-rozet ao-rozet-boyut', title: 'Sonuç analizinde bu başlık altında toplanır' }, [ik('chart-column'), el('span', { metin: T.BOYUTLAR[s.boyut].ad })]) : null,
+          kaynak ? el('span', { sinif: 'ao-rozet ao-rozet-kosul' }, [ik('git-branch'), el('span', { metin: '"' + kisalt(kaynak.baslik, 30) + '" = ' + kosulEtiketi(kaynak, s.kosul.deger) })]) : null,
+          sorunlar.length ? el('span', { sinif: 'ao-rozet ao-rozet-sorun' }, [ik('triangle-alert'), el('span', { metin: sorunlar[0].mesaj })]) : null
         ])
       ]),
       el('div', { sinif: 'ao-ozet-eylem' }, [
-        el('button', { type: 'button', sinif: 'ao-ikon', title: 'Yukarı', metin: '↑', disabled: i === 0, onclick: () => tasi(i, -1) }),
-        el('button', { type: 'button', sinif: 'ao-ikon', title: 'Aşağı', metin: '↓', disabled: i === durum.form.sorular.length - 1, onclick: () => tasi(i, 1) })
+        ikonDugme('arrow-up', 'Yukarı taşı', { disabled: i === 0, onclick: () => tasi(i, -1) }),
+        ikonDugme('arrow-down', 'Aşağı taşı', { disabled: i === durum.form.sorular.length - 1, onclick: () => tasi(i, 1) })
       ])
     ]);
     return kart;
@@ -640,7 +646,7 @@
   function soruDuzenleyici(s, i, no) {
     const tip = T.TIPLER[s.tip];
     const bolumMu = s.tip === 'bolum';
-    const kart = el('div', Object.assign({ sinif: 'ao-kart ao-soru-duzen', 'data-soru-kart': s.id }, surukleOzellikleri(s, i)));
+    const kart = el('div', Object.assign({ sinif: 'ao-kart ao-soru-duzen ao-g-' + T.grupKodu(s.tip), 'data-soru-kart': s.id }, surukleOzellikleri(s, i)));
 
     // Başlık satırı: tutamaç + metin + tip seçici
     const tipSec = el('select', {
@@ -658,14 +664,15 @@
     });
     T.GRUP_SIRASI.forEach(g => {
       const og = el('optgroup', { label: g });
-      Object.keys(T.TIPLER).filter(k => T.TIPLER[k].grup === g).forEach(k => og.appendChild(el('option', { value: k, metin: T.TIPLER[k].simge + ' ' + T.TIPLER[k].ad })));
+      Object.keys(T.TIPLER).filter(k => T.TIPLER[k].grup === g).forEach(k => og.appendChild(el('option', { value: k, metin: T.TIPLER[k].ad })));
       tipSec.appendChild(og);
     });
     tipSec.value = s.tip;
 
     kart.appendChild(el('div', { sinif: 'ao-duzen-ust' }, [
-      el('span', { sinif: 'ao-tutamac', 'data-surukle': '1', title: 'Sürükleyerek taşıyın', metin: '⋮⋮' }),
-      bolumMu ? el('span', { sinif: 'ao-no', metin: '📌' }) : el('span', { sinif: 'ao-no', metin: no + '.' }),
+      el('span', { sinif: 'ao-tutamac', 'data-surukle': '1', title: 'Sürükleyerek taşıyın' }, [ik('grip-vertical')]),
+      tipKarosu(s.tip, true),
+      bolumMu ? null : el('span', { sinif: 'ao-no', metin: no + '.' }),
       textareaOlustur({
         sinif: 'ao-soru-baslik-girdi', alan: 'soru-baslik', maxlength: '500', tekSatir: true,
         placeholder: bolumMu ? 'Bölüm başlığı' : 'Soru metni', deger: s.baslik || '',
@@ -694,10 +701,10 @@
           el('span', { sinif: 'ao-anahtar-iz' }), el('span', { metin: 'Zorunlu' })
         ]),
         el('span', { sinif: 'ao-ayrac' }),
-        el('button', { type: 'button', sinif: 'ao-ikon', title: 'Yukarı taşı', metin: '↑', disabled: i === 0, onclick: () => { durum.odak = null; tasi(i, -1); } }),
-        el('button', { type: 'button', sinif: 'ao-ikon', title: 'Aşağı taşı', metin: '↓', disabled: i === durum.form.sorular.length - 1, onclick: () => { durum.odak = null; tasi(i, 1); } }),
-        el('button', { type: 'button', sinif: 'ao-ikon', title: 'Çoğalt', metin: '⧉', 'data-test': 'cogalt', onclick: () => soruCogalt(i) }),
-        el('button', { type: 'button', sinif: 'ao-ikon ao-tehlike', title: 'Sil', metin: '🗑', 'data-test': 'sil', onclick: () => soruSil(i) }),
+        ikonDugme('arrow-up', 'Yukarı taşı', { disabled: i === 0, onclick: () => { durum.odak = null; tasi(i, -1); } }),
+        ikonDugme('arrow-down', 'Aşağı taşı', { disabled: i === durum.form.sorular.length - 1, onclick: () => { durum.odak = null; tasi(i, 1); } }),
+        ikonDugme('copy', 'Çoğalt', { 'data-test': 'cogalt', onclick: () => soruCogalt(i) }),
+        ikonDugme('trash-2', 'Sil', { sinif: 'ao-ikon ao-tehlike', 'data-test': 'sil', onclick: () => soruSil(i) }),
         el('button', { type: 'button', sinif: 'btn btn-sm btn-secondary', metin: 'Tamam', onclick: () => { durum.seciliId = null; soruListesiniYenile(); onizlemeyiPlanla(0); } })
       ])
     ]));
@@ -779,7 +786,7 @@
         return kutu;
       }
       case 'ifade':
-        return el('div', { sinif: 'ao-tip-ayar ao-ifade-onizleme' }, T.IFADELER.map(f => el('span', { title: f.etiket, metin: f.simge })));
+        return el('div', { sinif: 'ao-tip-ayar ao-ifade-onizleme' }, T.IFADELER.map(f => el('span', { sinif: 'ao-ifade-' + f.deger, title: f.etiket }, [ik(f.ikon)])));
     }
     return null;
   }
@@ -834,16 +841,16 @@
         }
       });
       kutu.appendChild(el('div', { sinif: 'ao-liste-satir' }, [
-        el('span', { sinif: 'ao-liste-isaret', metin: alan === 'secenekler' ? (s.tip === 'cokluSecim' ? '☐' : s.tip === 'siralama' ? (j + 1) + '.' : '○') : '•' }),
+        el('span', { sinif: 'ao-liste-isaret' + (alan === 'secenekler' && s.tip === 'cokluSecim' ? ' ao-kare' : '') + (alan === 'secenekler' && (s.tip === 'tekSecim' || s.tip === 'acilirListe') ? ' ao-daire' : ''), metin: alan === 'secenekler' && s.tip === 'siralama' ? String(j + 1) : '' }),
         girdi,
-        el('button', { type: 'button', sinif: 'ao-ikon', title: 'Yukarı', metin: '↑', disabled: j === 0, onclick: () => { const t = liste[j]; liste[j] = liste[j - 1]; liste[j - 1] = t; degistir(true); } }),
-        el('button', { type: 'button', sinif: 'ao-ikon', title: 'Kaldır', metin: '✕', disabled: liste.length <= 1, onclick: () => { liste.splice(j, 1); degistir(true); } })
+        ikonDugme('arrow-up', 'Yukarı', { disabled: j === 0, onclick: () => { const t = liste[j]; liste[j] = liste[j - 1]; liste[j - 1] = t; degistir(true); } }),
+        ikonDugme('x', 'Kaldır', { disabled: liste.length <= 1, onclick: () => { liste.splice(j, 1); degistir(true); } })
       ]));
     });
     kutu.appendChild(el('button', {
-      type: 'button', sinif: 'ao-bag', metin: '+ ' + varsayilanAd + ' ekle',
+      type: 'button', sinif: 'ao-bag ao-ikonlu',
       onclick: () => { liste.push(''); durum.odak = '[data-liste="' + alan + '-' + (liste.length - 1) + '"]'; degistir(true); }
-    }));
+    }, [ik('plus'), el('span', { metin: varsayilanAd + ' ekle' })]));
     kutu.appendChild(el('div', { sinif: 'ao-ipucu', metin: 'İpucu: Enter yeni satır ekler; birden çok satırı yapıştırırsanız her biri ayrı eklenir.' }));
     return kutu;
   }
@@ -863,10 +870,10 @@
       onchange: e => { if (e.target.value) s.boyut = e.target.value; else delete s.boyut; degistir(false); }
     });
     sec.appendChild(el('option', { value: '', metin: '— Genel (başlık yok)' }));
-    Object.keys(T.BOYUTLAR).forEach(k => sec.appendChild(el('option', { value: k, metin: T.BOYUTLAR[k].simge + ' ' + T.BOYUTLAR[k].ad })));
+    Object.keys(T.BOYUTLAR).forEach(k => sec.appendChild(el('option', { value: k, metin: T.BOYUTLAR[k].ad })));
     sec.value = s.boyut || '';
     return el('div', { sinif: 'ao-boyut' }, [
-      el('span', { metin: '📊 Analiz başlığı' }), sec,
+      el('span', { sinif: 'ao-ikonlu' }, [ik('chart-column'), el('span', { metin: 'Analiz başlığı' })]), sec,
       el('span', { sinif: 'ao-ipucu', metin: 'Sonuçlarda bu sorunun puanı seçilen başlık altında (sınıf bazında) toplanır.' })
     ]);
   }
@@ -906,7 +913,7 @@
         if (x.id === s.kosul.soruId) kaynakVar = true;
         kaynakSec.appendChild(el('option', { value: x.id, metin: kisalt(x.baslik || '(başlıksız soru)', 60) }));
       });
-      if (!kaynakVar) kaynakSec.appendChild(el('option', { value: s.kosul.soruId, metin: '⚠ Bağlı soru bulunamadı / aşağıda kaldı' }));
+      if (!kaynakVar) kaynakSec.appendChild(el('option', { value: s.kosul.soruId, metin: 'Bağlı soru bulunamadı ya da aşağıda kaldı' }));
       kaynakSec.value = s.kosul.soruId;
       const kaynak = durum.form.sorular.find(x => x.id === s.kosul.soruId);
       const degerSec = el('select', { 'data-alan': 'kosul-deger', onchange: e => { s.kosul.deger = e.target.value; degistir(true); } });
@@ -952,50 +959,53 @@
     onizlemeZamanlayici = setTimeout(onizlemeyiCiz, gecikme === undefined ? 180 : gecikme);
   }
 
+  function gorunumSecici(sinif) {
+    const a = durum.form.ayarlar = Object.assign({ anonim: true }, durum.form.ayarlar || {});
+    const gecerli = a.gorunum === 'adim' ? 'adim' : 'tek-sayfa';
+    const secenek = (deger, ikon, metin) => el('button', {
+      type: 'button', sinif: gecerli === deger ? 'ao-aktif' : '', 'aria-pressed': String(gecerli === deger), 'data-gorunum': deger,
+      onclick: () => {
+        if (a.gorunum === deger || (deger === 'tek-sayfa' && a.gorunum !== 'adim')) return;
+        a.gorunum = deger;
+        durum.degisti = true; ustCubukGuncelle();
+        if (durum.sagPanel === 'onizleme') onizlemeyiCiz(); else ayarlarCiz();
+      }
+    }, [ik(ikon), el('span', { metin: metin })]);
+    return el('div', { sinif: 'ao-bolumlu ' + (sinif || ''), role: 'group', 'aria-label': 'Velinin göreceği görünüm' }, [
+      secenek('adim', 'panel-top', 'Soru soru'), secenek('tek-sayfa', 'rows-3', 'Tek sayfa')
+    ]);
+  }
+
   function onizlemeyiCiz() {
     if (!onizlemeAlani || durum.gorunum !== 'duzenle' || durum.sagPanel !== 'onizleme') return;
-    const kaydirma = onizlemeAlani.querySelector('.ao-telefon');
-    const eskiKaydirma = kaydirma ? kaydirma.scrollTop : 0;
+    const eski = onizlemeAlani.querySelector('.ao-telefon-ekran');
+    const eskiKaydirma = eski ? eski.scrollTop : 0;
     onizlemeAlani.innerHTML = '';
-    const telefon = el('div', { sinif: 'ao-telefon' });
-    const ust = el('div', { sinif: 'ao-onizleme-ust' }, [
-      el('span', { sinif: 'ao-ipucu', metin: 'Velinin göreceği hali. Yanıt vererek koşullu soruları deneyebilirsiniz.' }),
-      el('button', { type: 'button', sinif: 'ao-bag', metin: 'Yanıtları temizle', onclick: () => { durum.onizlemeYanitlari = {}; durum.onizlemeGonderildi = false; onizlemeyiCiz(); } })
-    ]);
-    onizlemeAlani.appendChild(ust);
-    onizlemeAlani.appendChild(telefon);
-
-    if (durum.onizlemeGonderildi) {
-      telefon.appendChild(el('div', { sinif: 'af-form' }, [el('div', { sinif: 'af-kart af-tesekkur' }, [
-        el('div', { sinif: 'af-tesekkur-simge', metin: '🌸' }),
-        el('h2', { metin: 'Teşekkür ederiz!' }),
-        el('p', { metin: (durum.form.ayarlar && durum.form.ayarlar.tesekkurMesaji) || 'Katkınız için teşekkür ederiz.' }),
-        el('p', { sinif: 'ao-ipucu', metin: '(Önizleme: hiçbir yanıt kaydedilmedi.)' }),
-        el('button', { type: 'button', sinif: 'btn btn-secondary', metin: 'Forma dön', onclick: () => { durum.onizlemeGonderildi = false; onizlemeyiCiz(); } })
-      ])]));
-      return;
-    }
-
-    const denetci = T.formuCiz(telefon, durum.form, {
-      onizleme: true, yanitlar: durum.onizlemeYanitlari, vurgula: durum.seciliId
+    const ekran = el('div', { sinif: 'ao-telefon-ekran' });
+    onizlemeAlani.appendChild(el('div', { sinif: 'ao-onizleme-ust' }, [
+      gorunumSecici(),
+      el('button', { type: 'button', sinif: 'ao-bag ao-ikonlu', title: 'Önizlemedeki yanıtları temizle', onclick: () => { durum.onizlemeYanitlari = {}; onizlemeyiCiz(); } }, [ik('rotate-ccw'), el('span', { metin: 'Temizle' })])
+    ]));
+    onizlemeAlani.appendChild(el('div', { sinif: 'ao-telefon' }, [ekran]));
+    const adimMi = durum.form.ayarlar && durum.form.ayarlar.gorunum === 'adim';
+    T.formuCiz(ekran, durum.form, {
+      onizleme: true,
+      yanitlar: durum.onizlemeYanitlari,
+      vurgula: durum.seciliId,
+      girisEkrani: !durum.seciliId,
+      onGonder: async () => {},
+      gonderMetni: adimMi ? 'Gönder (deneme)' : 'Anketi gönder (deneme)',
+      tesekkurNotu: 'Önizleme: hiçbir yanıt kaydedilmedi.',
+      yenidenDoldur: true
     });
-    if (SB.soruSayisi(durum.form)) {
-      telefon.querySelector('.af-form').appendChild(el('div', { sinif: 'af-gonder-alani' }, [
-        el('button', {
-          type: 'button', sinif: 'af-gonder', 'data-test': 'onizleme-gonder', metin: 'Anketi gönder (deneme)',
-          onclick: () => {
-            const hatalar = denetci.dogrula();
-            if (!hatalar.length) { durum.onizlemeGonderildi = true; onizlemeyiCiz(); }
-          }
-        })
-      ]));
-    }
-    telefon.scrollTop = eskiKaydirma;
-    if (durum.seciliId) {
-      const hedef = telefon.querySelector('[data-soru="' + durum.seciliId + '"]');
-      if (hedef) {
-        const ust2 = hedef.offsetTop - telefon.offsetTop - 40;
-        if (ust2 < telefon.scrollTop || ust2 > telefon.scrollTop + telefon.clientHeight - 80) telefon.scrollTop = Math.max(0, ust2);
+    if (!adimMi) {
+      ekran.scrollTop = eskiKaydirma;
+      if (durum.seciliId) {
+        const hedef = ekran.querySelector('[data-soru="' + durum.seciliId + '"]');
+        if (hedef) {
+          const ust2 = hedef.offsetTop - 50;
+          if (ust2 < ekran.scrollTop || ust2 > ekran.scrollTop + ekran.clientHeight - 80) ekran.scrollTop = Math.max(0, ust2);
+        }
       }
     }
   }
@@ -1006,6 +1016,11 @@
     onizlemeAlani.innerHTML = '';
     const kutu = el('div', { sinif: 'ao-ayarlar' });
     kutu.appendChild(el('h3', { metin: 'Anket ayarları' }));
+    kutu.appendChild(el('div', { sinif: 'ao-alan' }, [
+      el('span', { metin: 'Velinin göreceği görünüm' }),
+      gorunumSecici('ao-bolumlu-genis'),
+      el('small', { sinif: 'ao-ipucu', metin: 'Soru soru: her ekranda bir soru, kısa anketler ve telefon için ideal. Tek sayfa: tüm sorular alt alta, uzun anketlerde daha hızlı.' })
+    ]));
     kutu.appendChild(el('label', { sinif: 'ao-anahtar ao-blok' }, [
       el('input', { type: 'checkbox', checked: a.anonim !== false, onchange: e => { a.anonim = e.target.checked; degistir(false); } }),
       el('span', { sinif: 'ao-anahtar-iz' }),
@@ -1023,7 +1038,7 @@
     kutu.appendChild(el('h3', { metin: 'Özet' }));
     const sayim = {};
     durum.form.sorular.forEach(s => { sayim[s.tip] = (sayim[s.tip] || 0) + 1; });
-    kutu.appendChild(el('ul', { sinif: 'ao-ozet-liste' }, Object.keys(sayim).map(k => el('li', { metin: (T.TIPLER[k] ? T.TIPLER[k].simge + ' ' + T.TIPLER[k].ad : k) + ': ' + sayim[k] }))));
+    kutu.appendChild(el('ul', { sinif: 'ao-ozet-liste' }, Object.keys(sayim).map(k => el('li', null, [tipKarosu(k), el('span', { metin: (T.TIPLER[k] ? T.TIPLER[k].ad : k) + ': ' + sayim[k] })]))));
     kutu.appendChild(el('p', { sinif: 'ao-ipucu', metin: 'Tahmini doldurma süresi: ~' + tahminiSure(durum.form) + ' dk' }));
     onizlemeAlani.appendChild(kutu);
   }
@@ -1033,13 +1048,13 @@
     const liste = denetle(durum.form);
     denetimKutusu.innerHTML = '';
     if (!liste.length) {
-      denetimKutusu.appendChild(el('div', { sinif: 'ao-denetim-tamam', metin: '✓ Sorun bulunamadı.' }));
+      denetimKutusu.appendChild(el('div', { sinif: 'ao-denetim-tamam' }, [ik('circle-check-big'), el('span', { metin: 'Sorun bulunamadı.' })]));
       return;
     }
     liste.forEach(d => denetimKutusu.appendChild(el('button', {
       type: 'button', sinif: 'ao-denetim-oge ao-' + d.duzey,
       onclick: () => { if (d.soruId) { durum.sagPanel = 'ayarlar'; durum.seciliId = d.soruId; durum.odak = '[data-soru-kart="' + d.soruId + '"] [data-alan="soru-baslik"]'; soruListesiniYenile(); } }
-    }, [el('span', { metin: d.duzey === 'hata' ? '⛔' : '⚠' }), el('span', { metin: (d.no ? d.no + '. soru: ' : '') + d.mesaj })])));
+    }, [ik(d.duzey === 'hata' ? 'circle-x' : 'triangle-alert'), el('span', { metin: (d.no ? d.no + '. soru: ' : '') + d.mesaj })])));
   }
 
   function tahminiSure(form) {

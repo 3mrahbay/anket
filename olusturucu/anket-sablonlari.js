@@ -49,7 +49,7 @@
     {
       kod: 'yil-sonu',
       ad: 'Yıl Sonu Veli Memnuniyeti',
-      simge: '🌻',
+      simge: '🌻', ikon: 'sun',
       ozet: 'Eğitim, iletişim, ortam ve hizmetleri kapsayan yıllık kapsamlı anket.',
       sure: '~6 dk',
       uret: () => ({
@@ -97,7 +97,7 @@
           S.uzun('Eklemek istediğiniz öneri veya düşünceleriniz'),
           ...tanimSorulari()
         ],
-        ayarlar: { anonim: true, tesekkurMesaji: 'Katkınız için çok teşekkür ederiz. Görüşleriniz yeni dönem planımıza yansıyacak.' }
+        ayarlar: { anonim: true, gorunum: 'tek-sayfa', tesekkurMesaji: 'Katkınız için çok teşekkür ederiz. Görüşleriniz yeni dönem planımıza yansıyacak.' }
       })
     },
     {
@@ -106,7 +106,7 @@
       // sonuç analizinde puanların gruplanması içindir (sınıf bazında).
       kod: 'donem-sonu',
       ad: 'Dönem Sonu Değerlendirmesi',
-      simge: '🍂',
+      simge: '🍂', ikon: 'calendar-check',
       ozet: 'Dönemi, sınıf süreçlerini ve öğretmeni dolaylı olarak sınıf bazında değerlendirir.',
       sure: '~5 dk',
       uret: () => {
@@ -163,14 +163,14 @@
             S.uzun('Sınıfta yeni dönemde değişmesini ya da gelişmesini istediğiniz şey nedir?', { boyut: 'sinif' }),
             S.tek('Çocuğunuzun programı', PROGRAM.slice())
           ],
-          ayarlar: { anonim: true, tesekkurMesaji: 'Teşekkür ederiz! Görüşleriniz sınıf ekiplerimizle birlikte yeni dönem planına yansıyacak.' }
+          ayarlar: { anonim: true, gorunum: 'tek-sayfa', tesekkurMesaji: 'Teşekkür ederiz! Görüşleriniz sınıf ekiplerimizle birlikte yeni dönem planına yansıyacak.' }
         };
       }
     },
     {
       kod: 'uyum',
       ad: 'Uyum (Oryantasyon) Süreci',
-      simge: '🌱',
+      simge: '🌱', ikon: 'sprout',
       ozet: '4 haftalık uyum sürecinden sonra yeni ailelere.',
       sure: '~3 dk',
       uret: () => {
@@ -193,14 +193,14 @@
             S.uzun('Yeni gelecek ailelere uyum süreci için ne tavsiye edersiniz?'),
             S.tek('Çocuğunuzun programı', PROGRAM.slice())
           ],
-          ayarlar: { anonim: true, tesekkurMesaji: 'Teşekkür ederiz! Görüşleriniz bir sonraki uyum dönemini daha iyi planlamamıza yardımcı olacak.' }
+          ayarlar: { anonim: true, gorunum: 'adim', tesekkurMesaji: 'Teşekkür ederiz! Görüşleriniz bir sonraki uyum dönemini daha iyi planlamamıza yardımcı olacak.' }
         };
       }
     },
     {
       kod: 'nabiz',
       ad: 'Hızlı Nabız',
-      simge: '💬',
+      simge: '💬', ikon: 'zap',
       ozet: '1 dakikalık dönem içi kısa yoklama (NPS + 2 soru).',
       sure: '~1 dk',
       uret: () => ({
@@ -211,13 +211,13 @@
           S.uzun('Bu dönem en çok neyi beğendiniz?'),
           S.uzun('Bir şeyi değiştirebilseydik, ne olmasını isterdiniz?')
         ],
-        ayarlar: { anonim: true, tesekkurMesaji: 'Teşekkürler! Kısa ama çok değerli bir katkı oldu.' }
+        ayarlar: { anonim: true, gorunum: 'adim', tesekkurMesaji: 'Teşekkürler! Kısa ama çok değerli bir katkı oldu.' }
       })
     },
     {
       kod: 'orman-okulu',
       ad: 'Orman Okulu Programı',
-      simge: '🌳',
+      simge: '🌳', ikon: 'trees',
       ozet: 'Orman okulu çalışmalarının çocuğa ve aileye yansıması.',
       sure: '~3 dk',
       uret: () => {
@@ -238,14 +238,14 @@
             S.uzun('Orman okulu için öneri veya fikirleriniz'),
             S.tek('Çocuğunuzun yaşı', YAS.slice())
           ],
-          ayarlar: { anonim: true, tesekkurMesaji: 'Teşekkürler! Doğada buluşmaya devam!' }
+          ayarlar: { anonim: true, gorunum: 'adim', tesekkurMesaji: 'Teşekkürler! Doğada buluşmaya devam!' }
         };
       }
     },
     {
       kod: 'brans',
       ad: 'Branş Dersleri',
-      simge: '🎨',
+      simge: '🎨', ikon: 'palette',
       ozet: 'Robotik kodlama, drama, jimnastik, İngilizce ve piyano.',
       sure: '~2 dk',
       uret: () => {
@@ -265,14 +265,14 @@
             S.uzun('Branş dersleriyle ilgili öneriniz'),
             S.tek('Çocuğunuzun yaşı', YAS.slice())
           ],
-          ayarlar: { anonim: true, tesekkurMesaji: 'Teşekkür ederiz!' }
+          ayarlar: { anonim: true, gorunum: 'adim', tesekkurMesaji: 'Teşekkür ederiz!' }
         };
       }
     },
     {
       kod: 'beslenme',
       ad: 'Beslenme ve Yemekler',
-      simge: '🍎',
+      simge: '🍎', ikon: 'apple',
       ozet: 'Kahvaltı, öğle yemeği ve ikindi kahvaltısı değerlendirmesi.',
       sure: '~2 dk',
       uret: () => {
@@ -291,14 +291,14 @@
             S.uzun('Menüye eklenmesini istediğiniz yemekler'),
             S.tek('Çocuğunuzun yaşı', YAS.slice())
           ],
-          ayarlar: { anonim: true, tesekkurMesaji: 'Teşekkürler! Menü planlamasında görüşlerinizi dikkate alacağız.' }
+          ayarlar: { anonim: true, gorunum: 'adim', tesekkurMesaji: 'Teşekkürler! Menü planlamasında görüşlerinizi dikkate alacağız.' }
         };
       }
     },
     {
       kod: 'etkinlik',
       ad: 'Etkinlik / Veli Eğitimi Sonrası',
-      simge: '📚',
+      simge: '📚', ikon: 'book-open',
       ozet: 'Anne eğitimleri, kitap kulübü ve etkinliklerden sonra.',
       sure: '~2 dk',
       uret: () => ({
@@ -316,7 +316,7 @@
           S.tek('Sizin için en uygun gün ve saat', ['Hafta içi sabah', 'Hafta içi akşam', 'Hafta sonu'], { digerSecenegi: true }),
           S.uzun('Sonraki buluşmalarda hangi konuları konuşmak istersiniz?')
         ],
-        ayarlar: { anonim: true, tesekkurMesaji: 'Teşekkürler, bir sonraki buluşmada görüşmek üzere!' }
+        ayarlar: { anonim: true, gorunum: 'adim', tesekkurMesaji: 'Teşekkürler, bir sonraki buluşmada görüşmek üzere!' }
       })
     }
   ];
@@ -324,10 +324,10 @@
   const BOS = {
     kod: 'bos',
     ad: 'Boş anket',
-    simge: '➕',
+    simge: '➕', ikon: 'file-plus',
     ozet: 'Sıfırdan kendi sorularınızla başlayın.',
     sure: '',
-    uret: () => ({ baslik: '', aciklama: '', sorular: [], ayarlar: { anonim: true, tesekkurMesaji: 'Katkınız için teşekkür ederiz.' } })
+    uret: () => ({ baslik: '', aciklama: '', sorular: [], ayarlar: { anonim: true, gorunum: 'adim', tesekkurMesaji: 'Katkınız için teşekkür ederiz.' } })
   };
 
   /** Şablondan yeni form verisi üretir; soru id'leri benzersiz yapılır ve koşullar yeni id'lere taşınır */
@@ -348,7 +348,7 @@
     (kopya.sorular || []).forEach(s => {
       if (s.kosul && s.kosul.soruId) s.kosul = esleme[s.kosul.soruId] ? { soruId: esleme[s.kosul.soruId], deger: s.kosul.deger } : null;
     });
-    kopya.ayarlar = Object.assign({ anonim: true, tesekkurMesaji: 'Katkınız için teşekkür ederiz.' }, kopya.ayarlar || {});
+    kopya.ayarlar = Object.assign({ anonim: true, gorunum: 'tek-sayfa', tesekkurMesaji: 'Katkınız için teşekkür ederiz.' }, kopya.ayarlar || {});
     return kopya;
   }
 

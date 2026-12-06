@@ -229,3 +229,100 @@
   .ao-tip-sec { width: 100%; }
   .ao-ozet-eylem { opacity: 1; }
 }
+
+/* =====================================================================
+   Tasarım yenileme (Aralık 2026): renkli soru grupları, tutarlı ikonlar
+   mavi = yazılı yanıt, mor = seçim, turuncu = puanlama, pembe = diğer
+   ===================================================================== */
+.ao-kok, .ao-pencere-arka {
+  --ao-metin: #2F6BD8; --ao-metin-z: #EAF1FD;
+  --ao-secim: #7454E8; --ao-secim-z: #F1EDFE;
+  --ao-puan: #D97706;  --ao-puan-z: #FFF3E0;
+  --ao-diger: #C43D72; --ao-diger-z: #FCEBF2;
+}
+.ao-g-metin { --ao-g: var(--ao-metin); --ao-gz: var(--ao-metin-z); }
+.ao-g-secim { --ao-g: var(--ao-secim); --ao-gz: var(--ao-secim-z); }
+.ao-g-puan  { --ao-g: var(--ao-puan);  --ao-gz: var(--ao-puan-z); }
+.ao-g-diger { --ao-g: var(--ao-diger); --ao-gz: var(--ao-diger-z); }
+.ao-kok .ikon, .ao-pencere .ikon, .ao-bildirim .ikon { width: 16px; height: 16px; flex: none; }
+.ao-ikonlu { display: inline-flex !important; align-items: center; gap: 6px; }
+.ao-ikon .ikon { width: 16px; height: 16px; }
+
+/* Renkli tip karosu */
+.ao-tip-karo { flex: none; width: 28px; height: 28px; border-radius: 8px; display: inline-grid; place-items: center; background: var(--ao-gz); color: var(--ao-g); }
+.ao-tip-karo .ikon { width: 16px; height: 16px; }
+.ao-tip-karo-buyuk { width: 34px; height: 34px; border-radius: 10px; margin-top: 2px; }
+.ao-tip-karo-buyuk .ikon { width: 18px; height: 18px; }
+.ao-bolum-ozet .ao-tip-karo, .ao-tip-karo[title="Bölüm başlığı"] { background: #E9F1EA; color: var(--ao-ana); }
+
+/* Palet: renk gruplu karolar */
+.ao-palet { padding: 12px; }
+.ao-palet-grup { display: flex; align-items: center; gap: 6px; text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 700; color: var(--ao-soluk); padding: 12px 4px 6px; }
+.ao-palet-grup i { width: 8px; height: 8px; border-radius: 50%; background: var(--ao-g); }
+.ao-palet-oge { padding: 6px; gap: 10px; border-radius: 10px; }
+.ao-palet-oge:hover { background: var(--ao-zemin); color: var(--ao-yazi); }
+.ao-palet-oge:hover .ao-tip-karo { background: var(--ao-g); color: #fff; }
+.ao-palet-oge:focus-visible { outline: 2px solid var(--ao-ana-acik); }
+.ao-palet-ad { font-weight: 500; }
+
+/* Soru kartları: sol renk şeridi */
+.ao-soru-ozet { border-left: 4px solid var(--ao-g, var(--ao-cizgi)); align-items: center; gap: 10px; }
+.ao-soru-ozet:hover { border-color: var(--ao-g); border-left-color: var(--ao-g); }
+.ao-bolum-ozet { border-left-color: var(--ao-ana); background: #F6FAF6; }
+.ao-tutamac { display: grid; place-items: center; color: #B8B2A6; letter-spacing: 0; padding: 2px; }
+.ao-soru-duzen { border-left: 6px solid var(--ao-g, var(--ao-ana)); border-color: var(--ao-g, var(--ao-ana-acik)); box-shadow: 0 10px 28px -12px color-mix(in srgb, var(--ao-g, #2d5f3f) 40%, transparent); }
+.ao-duzen-ust { align-items: flex-start; gap: 8px; }
+.ao-duzen-ust .ao-no { padding-top: 8px; }
+.ao-soru-baslik-girdi { background: #fff; border-color: var(--ao-cizgi); }
+.ao-soru-baslik-girdi:focus { border-color: var(--ao-g); }
+
+/* Rozetler */
+.ao-rozet { display: inline-flex; align-items: center; gap: 4px; }
+.ao-rozet .ikon { width: 12px; height: 12px; }
+.ao-rozet-tip { color: var(--ao-g); background: var(--ao-gz); border-color: transparent; font-weight: 600; }
+
+/* Hızlı ekle */
+.ao-hizli-ekle { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 5px; border-radius: 10px; border: 1px solid var(--ao-cizgi); background: #fff; font-size: 13px; font-weight: 500; cursor: pointer; color: var(--ao-yazi); }
+.ao-hizli-ekle:hover { border-color: var(--ao-ana-acik); }
+.ao-hizli-ekle .ao-tip-karo { width: 24px; height: 24px; border-radius: 7px; }
+
+/* Seçenek listesi işaretleri tipin cevap biçimini gösterir */
+.ao-liste-isaret { width: 18px; height: 18px; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: var(--ao-g, var(--ao-soluk)); border-radius: 5px; background: var(--ao-gz, #f1f1f1); }
+.ao-liste-isaret.ao-kare { border: 2px solid var(--ao-g); background: #fff; border-radius: 4px; width: 16px; height: 16px; }
+.ao-liste-isaret.ao-daire { border: 2px solid var(--ao-g); background: #fff; border-radius: 50%; width: 16px; height: 16px; }
+.ao-tip-ayar { background: color-mix(in srgb, var(--ao-gz, #fbfaf7) 55%, white); border-color: color-mix(in srgb, var(--ao-g, #ccc) 25%, white); }
+
+/* Yüz ifadeleri ön izlemesi */
+.ao-ifade-onizleme span { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; }
+.ao-ifade-onizleme .ikon { width: 20px; height: 20px; }
+.ao-ifade-1 { color: #D64545; background: #FBE9E9; } .ao-ifade-2 { color: #E8743B; background: #FDEEE5; }
+.ao-ifade-3 { color: #B88A00; background: #FFF6D8; } .ao-ifade-4 { color: #5FA341; background: #EDF6E8; } .ao-ifade-5 { color: #1E8A4C; background: #E4F4EA; }
+
+/* Bölümlü seçici (görünüm) */
+.ao-bolumlu { display: inline-flex; padding: 3px; border-radius: 10px; background: #EEF1EE; gap: 2px; }
+.ao-bolumlu button { display: inline-flex; align-items: center; gap: 6px; border: none; background: transparent; padding: 6px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 600; color: var(--ao-soluk); cursor: pointer; }
+.ao-bolumlu button.ao-aktif { background: #fff; color: var(--ao-ana); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.ao-bolumlu-genis { display: flex; }
+.ao-bolumlu-genis button { flex: 1; justify-content: center; padding: 8px; }
+
+/* Sağ panel: telefon çerçevesi */
+.ao-sag-sekmeler button .ikon { width: 15px; height: 15px; }
+.ao-onizleme-ust { flex-wrap: wrap; }
+.ao-telefon { flex: 1; min-height: 0; overflow: hidden; max-height: none; padding: 12px; background: #EEF1EE; display: flex; }
+.ao-telefon-ekran { flex: 1; overflow: auto; border-radius: 26px; background: #F7F8F6; border: 8px solid #1C2B21; height: calc(100vh - 260px); min-height: 460px; max-height: 760px; scrollbar-width: thin; }
+.ao-galeri-sag .ao-telefon { margin: 0; }
+.ao-galeri-sag .ao-telefon-ekran { height: auto; max-height: calc(92vh - 90px); }
+.ao-sablon-simge { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; background: #E9F1EA; color: var(--ao-ana); }
+.ao-sablon-simge .ikon { width: 20px; height: 20px; }
+.ao-sablon.ao-secili .ao-sablon-simge { background: var(--ao-ana); color: #fff; }
+.ao-bos-simge { display: grid; place-items: center; color: var(--ao-ana-acik); }
+.ao-bos-simge .ikon { width: 34px; height: 34px; }
+.ao-ozet-liste { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.ao-ozet-liste li { display: flex; align-items: center; gap: 8px; }
+.ao-denetim-oge, .ao-denetim-tamam { align-items: center; display: flex; gap: 8px; }
+.ao-boyut .ao-ikonlu { color: var(--ao-ana); font-weight: 600; }
+@media (max-width: 1020px) {
+  .ao-palet-oge { width: auto; padding: 4px 10px 4px 4px; }
+  .ao-telefon-ekran { height: 640px; }
+}
+.ao-bolum-ozet .ao-rozet-tip { color: var(--ao-ana); background: #E9F1EA; }

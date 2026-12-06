@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#2D5E3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="olusturucu/anket-form.css">
 <link rel="stylesheet" href="anasayfa/anasayfa.css">
 </head>
@@ -87,7 +87,7 @@
     <ol class="adimlar">
       <li>
         <h3>Hazırlayın</h3>
-        <p>Okul öncesine göre yazılmış bir şablonla başlayın ya da sıfırdan kurun. Soruları sürükleyip sıralayın, koşullu soru ekleyin, velinin göreceği hali yan tarafta canlı izleyin.</p>
+        <p>Okul öncesine göre yazılmış bir şablonla başlayın ya da sıfırdan kurun. Soruları sürükleyip sıralayın, koşullu soru ekleyin; anketin soru soru mu, tek sayfa mı açılacağını seçin ve velinin göreceği hali yanda canlı izleyin.</p>
         <span class="durum durum-hazir">Kullanımda</span>
       </li>
       <li>
@@ -119,20 +119,32 @@
 
   <!-- SORU TİPLERİ -->
   <section class="bant" id="sorular">
-    <h2 class="bolum-baslik">Her soruya uygun yanıt biçimi</h2>
-    <p class="bolum-giris">Veliler telefondan birkaç dokunuşla yanıtlar; siz de her soruyu ölçmek istediğiniz şeye göre kurarsınız.</p>
-    <div class="tipler" id="tipListe"></div>
+    <h2 class="bolum-baslik">Her sorunun kendi cevap biçimi</h2>
+    <p class="bolum-giris">Yazı, seçim ve puan soruları telefonda birbirine benzemez; veli neye dokunacağını bir bakışta anlar. Bir tip seçin, velinin göreceği haliyle deneyin.</p>
+    <ul class="renk-anahtari" aria-label="Renklerin anlamı">
+      <li class="g-metin"><i></i>Yazılı yanıt</li>
+      <li class="g-secim"><i></i>Seçim</li>
+      <li class="g-puan"><i></i>Puanlama</li>
+      <li class="g-diger"><i></i>Tarih</li>
+    </ul>
+    <div class="gezgin">
+      <div class="gezgin-liste" id="tipListe" role="tablist" aria-label="Soru tipleri"></div>
+      <div class="gezgin-sahne">
+        <div class="gezgin-kart" id="tipSahne" role="tabpanel" aria-live="polite"></div>
+        <p class="gezgin-not" id="tipNot"></p>
+      </div>
+    </div>
     <div class="ozellikler">
       <div>
-        <h3>Koşullu sorular</h3>
+        <h3><span class="ikon-yer" data-ikon="git-branch"></span>Koşullu sorular</h3>
         <p>"Çocuğunuz piyano dersi alıyor mu?" sorusuna "Evet" diyen veliye piyano memnuniyeti sorulur; diğerleri o soruyu hiç görmez.</p>
       </div>
       <div>
-        <h3>Zorunlu alan ve denetim</h3>
+        <h3><span class="ikon-yer" data-ikon="circle-check-big"></span>Zorunlu alan ve denetim</h3>
         <p>Boş seçenek, tekrar eden yanıt ya da bozulan bir koşul kaydetmeden önce gösterilir.</p>
       </div>
       <div>
-        <h3>Okulunuzun şablonları</h3>
+        <h3><span class="ikon-yer" data-ikon="layout-template"></span>Okulunuzun şablonları</h3>
         <p>Beğendiğiniz bir anketi şablon olarak kaydedin; her dönem aynı sorularla ölçün, sonuçları karşılaştırın.</p>
       </div>
     </div>
@@ -168,15 +180,15 @@
     <h2 class="bolum-baslik">Velinin güveni ilk sırada</h2>
     <div class="guven">
       <div>
-        <h3>Anonim yanıt</h3>
+        <h3><span class="ikon-yer" data-ikon="lock"></span>Anonim yanıt</h3>
         <p>Anonim anketlerde yanıt, velinin kimliğinden ayrı saklanır. Veli bunu anketin en başında görür.</p>
       </div>
       <div>
-        <h3>Özel nitelikli veri sorulmaz</h3>
+        <h3><span class="ikon-yer" data-ikon="shield-check"></span>Özel nitelikli veri sorulmaz</h3>
         <p>Şablonlarda sağlık, alerji gibi KVKK kapsamında özel nitelikli bilgi istenmez; bu bilgiler okulun kayıt dosyasında kalır.</p>
       </div>
       <div>
-        <h3>Okulun kontrolünde</h3>
+        <h3><span class="ikon-yer" data-ikon="school"></span>Okulun kontrolünde</h3>
         <p>Anketleri yalnızca okulun yetkili yöneticileri hazırlar ve sonuçları yalnızca onlar görür.</p>
       </div>
     </div>
@@ -213,6 +225,7 @@
   </nav>
 </footer>
 
+<script src="olusturucu/anket-ikonlar.js"></script>
 <script src="olusturucu/anket-soru-tipleri.js"></script>
 <script src="olusturucu/anket-sablonlari.js"></script>
 <script src="anasayfa/anasayfa.js"></script>

@@ -11,7 +11,10 @@ Barındırma: GitHub Pages (`main` dalı, `CNAME`). Veri: Firebase `bcka-site` (
 
 ## Anket oluşturucu (`olusturucu/`)
 Yönetim panelindeki "🧩 Anket Oluşturucu" sekmesi.
+- `anket-ikonlar.js` — Lucide ikonları (ZEKY ile aynı aile), dosyaya gömülü.
 - `anket-soru-tipleri.js` — 13 soru tipi + bölüm başlığı, koşullu gösterim, doğrulama ve form çizici.
+  İki görünüm: soru soru (`ayarlar.gorunum: 'adim'`, ilerleme çubuğu, Enter/harf kısayolları, otomatik geçiş)
+  ve tek sayfa. Renk dili: mavi yazılı yanıt, mor seçim, turuncu puanlama, pembe tarih.
   Veli sayfası da ileride bu dosyayı kullanacak (önizleme ile birebir aynı görünüm).
 - `anket-sablonlari.js` — okula özel hazır şablonlar (yıl sonu, dönem sonu, uyum, hızlı nabız, orman okulu, branş dersleri, beslenme, etkinlik).
 - `anket-depo.js` — Firestore kaydı. Formlar `anket_kampanyalari` koleksiyonunda `tur: 'form'`,
